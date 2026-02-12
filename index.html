@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>💗 3D Valentine · Rara baby 💗</title>
+  
+  <!-- Three.js library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  
+  <!-- Font & basic styling -->
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      font-family: 'Quicksand', sans-serif;
+      background-color: #1a0b0e;
+      color: white;
+    }
+    
+    /* Canvas fills background */
+    canvas {
+      display: block;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+    }
+    
+    /* Everything is layered above canvas */
+    .content {
+      position: relative;
+      z-index: 10;
+      width: 100vw;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      box-sizing: border-box;
+      pointer-events: none;
+    }
+    
+    .lock-screen, .valentine-container {
+      pointer-events: auto;
+    }
+    
+    /* ---------- LOCK SCREEN — smaller, phone-optimized ---------- */
+    .lock-screen {
+      background: rgba(25, 12, 20, 0.8);
+      backdrop-filter: blur(16px) brightness(1.2);
+      -webkit-backdrop-filter: blur(16px) brightness(1.2);
+      border-radius: 48px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.7), 0 0 0 3px rgba(255, 200, 220, 0.5), 0 0 30px #ff99aa;
+      padding: 2.2rem 1.8rem;
+      max-width: 420px;
+      width: 90%;
+      text-align: center;
+      border: 2px solid rgba(255, 170, 200, 0.7);
+      transition: 0.3s;
+    }
+    
+    .lock-screen h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: #ffe3ec;
+      text-shadow: 0 0 10px #ff5e7c, 0 0 25px #ffb6c1, 3px 3px 0 #882d4a;
+      margin-bottom: 20px;
+      letter-spacing: 4px;
+    }
+    
+    .password-box {
+      background: rgba(30, 10, 18, 0.8);
+      border-radius: 60px;
+      padding: 4px 4px 4px 20px;
+      display: flex;
+      align-items: center;
+      border: 2.5px solid #ff90a8;
+      box-shadow: inset 0 0 12px #ff3b6f, 0 6px 0 #6b2e3e, 0 12px 25px black;
+      margin: 25px 0 16px;
+    }
+    
+    .password-box input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 14px 5px;
+      font-size: 1.1rem;
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 600;
+      color: #fff0f2;
+      outline: none;
+      letter-spacing: 1.5px;
+    }
+    
+    .password-box input::placeholder {
+      color: transparent;
+    }
+    
+    .btn-unlock {
+      background: #ff4d6d;
+      border: none;
+      border-radius: 50px;
+      padding: 14px 32px;
+      color: white;
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: 4px;
+      border: 3px solid #fff5f7;
+      box-shadow: 0 10px 0 #712c3a, 0 15px 30px #00000060;
+      cursor: pointer;
+      transition: 0.07s linear;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-shadow: 2px 2px 0 #4a1e26;
+    }
+    
+    .btn-unlock:active {
+      transform: translateY(10px);
+      box-shadow: 0 3px 0 #712c3a, 0 15px 30px black;
+    }
+    
+    /* ---------- VALENTINE CARD — compact & phone-friendly ---------- */
+    .valentine-container {
+      display: none;
+      position: relative;
+      max-width: 700px;
+      width: 95%;
+      background: rgba(40, 15, 25, 0.65);
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      border-radius: 60px;
+      padding: 2.2rem 1.5rem;
+      box-shadow: 0 30px 60px rgba(0,0,0,0.8), 0 0 0 5px rgba(255, 160, 190, 0.6), 0 0 50px #ff7a9e;
+      border: 2px solid rgba(255, 220, 240, 0.9);
+      text-align: center;
+      animation: floatIn 0.8s cubic-bezier(0.22, 1.2, 0.36, 1);
+    }
+    
+    @keyframes floatIn {
+      0% { opacity: 0; transform: scale(0.8) translateY(40px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    
+    .heart-deco {
+      font-size: 3rem;
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 10px;
+      filter: drop-shadow(0 0 15px crimson);
+    }
+    
+    .big-question {
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: #fff5f5;
+      text-shadow: 4px 4px 0 #b32e4a, 0 0 25px #ffb6b6;
+      margin: 5px 0 0;
+      line-height: 1.2;
+    }
+    
+    .bb-piru {
+      background: linear-gradient(45deg, #ffd3dc, #ffe6f0);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 25px #ff9eb5, 0 0 50px #ff3b6f;
+      font-size: 3rem;
+      display: inline-block;
+      font-weight: 900;
+      letter-spacing: 4px;
+    }
+    
+    .cute-extra {
+      font-size: 1.5rem;
+      background: rgba(255, 140, 170, 0.35);
+      padding: 10px 20px;
+      border-radius: 80px;
+      display: inline-block;
+      margin: 15px auto 5px;
+      border: 3px dashed #ffd5dd;
+      backdrop-filter: blur(8px);
+      color: #ffeef0;
+      font-weight: 700;
+    }
+    
+    .button-pair {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 40px;
+      margin-top: 30px;
+      flex-wrap: wrap;
+      position: relative;
+    }
+    
+    .yes-btn {
+      background: #ff3b5c;
+      border: 6px solid #ffeef2;
+      color: white;
+      font-size: 2rem;
+      font-weight: 900;
+      padding: 16px 40px;
+      border-radius: 160px;
+      box-shadow: 0 14px 0 #712c3a, 0 20px 40px #ff4d6d;
+      cursor: pointer;
+      transition: 0.08s ease;
+      letter-spacing: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-shadow: 3px 3px 0 #4a1e2c;
+    }
+    
+    .yes-btn:hover {
+      background: #ff1a4c;
+      transform: scale(1.05);
+      box-shadow: 0 14px 0 #712c3a, 0 0 30px #ffb6c1, 0 0 70px #ff4d6d;
+      border-color: #fff9fb;
+    }
+    
+    .yes-btn:active {
+      transform: translateY(14px);
+      box-shadow: 0 4px 0 #712c3a, 0 20px 40px #ff4d6d;
+    }
+    
+    .no-btn {
+      background: #594651;
+      border: 5px solid #ffd9e2;
+      color: #ffecf0;
+      font-size: 1.9rem;
+      font-weight: 800;
+      padding: 14px 38px;
+      border-radius: 160px;
+      box-shadow: 0 12px 0 #38262e, 0 20px 35px #1a1113;
+      cursor: pointer;
+      transition: 0.02s linear;
+      letter-spacing: 5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      text-shadow: 2px 2px 0 #2d1e23;
+    }
+    
+    .thank-you-message {
+      margin-top: 30px;
+      font-size: 1.8rem;
+      background: rgba(255, 215, 220, 0.9);
+      backdrop-filter: blur(20px);
+      padding: 18px 20px;
+      border-radius: 80px;
+      color: #9f2b46;
+      font-weight: 900;
+      display: none;
+      border: 6px solid white;
+      box-shadow: 0 0 50px hotpink;
+      text-shadow: 1.5px 1.5px 0 white;
+      letter-spacing: 1.5px;
+      animation: shimmer 2s infinite alternate;
+    }
+    
+    @keyframes shimmer {
+      0% { box-shadow: 0 0 20px #ff8da1, 0 0 50px white; }
+      100% { box-shadow: 0 0 50px #ffc0cb, 0 0 80px #ffb3c6; }
+    }
+    
+    .show-thanks {
+      display: block;
+    }
+    
+    /* ---------- SMALL PHONES (under 480px) ---------- */
+    @media (max-width: 480px) {
+      .lock-screen {
+        padding: 1.8rem 1.2rem;
+        border-radius: 40px;
+      }
+      .lock-screen h1 {
+        font-size: 1.9rem;
+        letter-spacing: 3px;
+        margin-bottom: 15px;
+      }
+      .password-box {
+        padding: 4px 4px 4px 16px;
+      }
+      .password-box input {
+        padding: 12px 4px;
+        font-size: 1rem;
+      }
+      .btn-unlock {
+        padding: 12px 24px;
+        font-size: 1.2rem;
+        letter-spacing: 3px;
+        gap: 6px;
+      }
+      
+      .valentine-container {
+        padding: 1.8rem 1rem;
+        border-radius: 48px;
+      }
+      .heart-deco {
+        font-size: 2.5rem;
+        gap: 12px;
+      }
+      .big-question {
+        font-size: 2rem;
+        text-shadow: 3px 3px 0 #b32e4a;
+      }
+      .bb-piru {
+        font-size: 2.5rem;
+        letter-spacing: 3px;
+      }
+      .cute-extra {
+        font-size: 1.2rem;
+        padding: 8px 16px;
+      }
+      .yes-btn {
+        font-size: 1.6rem;
+        padding: 12px 28px;
+        letter-spacing: 4px;
+        border-width: 5px;
+        box-shadow: 0 12px 0 #712c3a, 0 20px 40px #ff4d6d;
+      }
+      .no-btn {
+        font-size: 1.5rem;
+        padding: 10px 28px;
+        letter-spacing: 4px;
+        border-width: 4px;
+      }
+      .thank-you-message {
+        font-size: 1.5rem;
+        padding: 16px 16px;
+      }
+    }
+    
+    /* ---------- TINY PHONES (under 360px) ---------- */
+    @media (max-width: 360px) {
+      .lock-screen h1 {
+        font-size: 1.7rem;
+      }
+      .big-question {
+        font-size: 1.7rem;
+      }
+      .bb-piru {
+        font-size: 2.2rem;
+      }
+      .yes-btn {
+        font-size: 1.4rem;
+        padding: 10px 20px;
+      }
+      .no-btn {
+        font-size: 1.3rem;
+        padding: 8px 22px;
+      }
+      .button-pair {
+        gap: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Three.js canvas automatically inserted -->
+
+  <!-- UI overlay -->
+  <div class="content">
+    <!-- 🔐 PASSWORD SCREEN — password updated to "zahrakitty" -->
+    <div id="lockScreen" class="lock-screen">
+      <h1>💘 secret 💘</h1>
+      <div style="font-size: 2.2rem; margin-bottom: 10px;">🐻✨🍰</div>
+      <div class="password-box">
+        <input type="password" id="passwordInput" placeholder="" autofocus>
+      </div>
+      <button class="btn-unlock" id="unlockBtn">
+        <span>🔓</span> open <span>💗</span>
+      </button>
+    </div>
+
+    <!-- 💖 VALENTINE PROPOSAL — now for Rara baby 💖 -->
+    <div id="valentineContent" class="valentine-container">
+      <div class="heart-deco">
+        💗 💖 💘
+      </div>
+      <div class="big-question">
+        Will you be my Valentine,
+      </div>
+      <div class="bb-piru">
+        Rara baby?
+      </div>
+      <div class="cute-extra">
+        🧸🌸 just you & me 🌸🧸
+      </div>
+
+      <!-- YES / NO buttons -->
+      <div class="button-pair">
+        <button id="yesButton" class="yes-btn">
+          💞 YES
+        </button>
+        <button id="noButton" class="no-btn">
+          no 💔
+        </button>
+      </div>
+
+      <!-- THANK YOU MESSAGE -->
+      <div id="thankYouMessage" class="thank-you-message">
+        💗✨ Thank you for being my Valentine! ✨💗<br>
+        <span style="font-size: 1.6rem;">🥰🩷 💋🩷 🥰</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      "use strict";
+
+      // ---------- PASSWORD: "zahrakitty" (updated) ----------
+      const CORRECT_PW = "zahrakitty";
+      const lockScreen = document.getElementById('lockScreen');
+      const valentineDiv = document.getElementById('valentineContent');
+      const unlockBtn = document.getElementById('unlockBtn');
+      const passwordInput = document.getElementById('passwordInput');
+
+      valentineDiv.style.display = 'none';
+      
+      unlockBtn.addEventListener('click', function() {
+        const entered = passwordInput.value.trim();
+        if (entered === CORRECT_PW) {
+          lockScreen.style.display = 'none';
+          valentineDiv.style.display = 'block';
+        } else {
+          alert('🔒 wrong password');
+          passwordInput.value = '';
+          passwordInput.focus();
+        }
+      });
+
+      passwordInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') unlockBtn.click();
+      });
+
+      // ---------- THREE.JS – HEARTS (optimized for mobile) ----------
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x1a0b0e);
+      
+      const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+      camera.position.set(0, 2, 22);
+      camera.lookAt(0, 0, 0);
+      
+      const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      document.body.appendChild(renderer.domElement);
+      
+      // --- LIGHTS ---
+      const ambientLight = new THREE.AmbientLight(0xffaacc, 0.6);
+      scene.add(ambientLight);
+      
+      const mainLight = new THREE.PointLight(0xffa5b0, 1.2);
+      mainLight.position.set(10, 10, 20);
+      mainLight.castShadow = true;
+      mainLight.receiveShadow = true;
+      scene.add(mainLight);
+      
+      const backLight = new THREE.PointLight(0xff6f8f, 0.8);
+      backLight.position.set(-10, 0, -20);
+      scene.add(backLight);
+      
+      const fillLight = new THREE.PointLight(0xffb6c1, 0.7);
+      fillLight.position.set(5, -5, 15);
+      scene.add(fillLight);
+      
+      // --- CUTE HEART SHAPE ---
+      function createCuteHeart(color, size, x, y, z) {
+        const group = new THREE.Group();
+        
+        const points = [];
+        for (let t = 0; t <= Math.PI * 2; t += 0.1) {
+          const xp = 16 * Math.pow(Math.sin(t), 3);
+          const yp = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
+          points.push(new THREE.Vector2(xp * 0.06, yp * 0.06));
+        }
+        
+        const heartGeometry = new THREE.LatheGeometry(points, 20);
+        const heartMaterial = new THREE.MeshStandardMaterial({
+          color: color,
+          emissive: new THREE.Color(0x550033),
+          emissiveIntensity: 0.3,
+          roughness: 0.25,
+          metalness: 0.1,
+          transparent: true,
+          opacity: 0.9,
+          side: THREE.DoubleSide
+        });
+        
+        const heartMesh = new THREE.Mesh(heartGeometry, heartMaterial);
+        heartMesh.rotation.x = Math.PI / 2;
+        heartMesh.rotation.z = Math.PI;
+        heartMesh.scale.set(size, size, size);
+        
+        group.add(heartMesh);
+        
+        group.position.set(x, y, z);
+        group.rotation.x = Math.random() * Math.PI;
+        group.rotation.y = Math.random() * Math.PI;
+        group.rotation.z = Math.random() * Math.PI;
+        
+        return group;
+      }
+      
+      // --- FLOATING HEARTS ---
+      const heartColors = [0xff9aad, 0xff809a, 0xff6f8f, 0xff5e7c, 0xff4d6d, 0xffa5b0, 0xffb3c6, 0xffc0cb];
+      
+      const heartsGroup = new THREE.Group();
+      const heartCount = 40;
+      
+      for (let i = 0; i < heartCount; i++) {
+        const color = heartColors[Math.floor(Math.random() * heartColors.length)];
+        const size = Math.random() * 0.35 + 0.2;
+        const x = (Math.random() - 0.5) * 70;
+        const y = (Math.random() - 0.5) * 60;
+        const z = (Math.random() - 0.5) * 80 - 30;
+        
+        const heart = createCuteHeart(color, size, x, y, z);
+        
+        heart.userData = {
+          speedX: (Math.random() - 0.5) * 0.012,
+          speedY: (Math.random() - 0.5) * 0.012 + 0.006,
+          speedZ: (Math.random() - 0.5) * 0.008,
+          rotSpeedX: (Math.random() - 0.5) * 0.008,
+          rotSpeedY: (Math.random() - 0.5) * 0.008,
+          rotSpeedZ: (Math.random() - 0.5) * 0.008,
+        };
+        
+        heartsGroup.add(heart);
+      }
+      scene.add(heartsGroup);
+      
+      // --- SPARKLES ---
+      const sparkleGroup = new THREE.Group();
+      for (let i = 0; i < 150; i++) {
+        const geom = new THREE.SphereGeometry(0.04, 4, 4);
+        const mat = new THREE.MeshStandardMaterial({ 
+          color: 0xffddee, 
+          emissive: 0xff8aa1, 
+          emissiveIntensity: 0.5,
+          transparent: true,
+          opacity: 0.8
+        });
+        const spark = new THREE.Mesh(geom, mat);
+        spark.position.x = (Math.random() - 0.5) * 120;
+        spark.position.y = (Math.random() - 0.5) * 100;
+        spark.position.z = (Math.random() - 0.5) * 120 - 30;
+        spark.userData = {
+          speedY: Math.random() * 0.012 + 0.004,
+        };
+        sparkleGroup.add(spark);
+      }
+      scene.add(sparkleGroup);
+      
+      scene.fog = new THREE.FogExp2(0x1a0b0e, 0.012);
+      
+      // ---- HEART SHOWER (celebration) ----
+      const showerHearts = [];
+      function createShowerHeart() {
+        const color = heartColors[Math.floor(Math.random() * heartColors.length)];
+        const size = Math.random() * 0.3 + 0.15;
+        const heart = createCuteHeart(color, size, 0, 0, 0);
+        heart.position.x = (Math.random() - 0.5) * 70;
+        heart.position.y = 45 + Math.random() * 35;
+        heart.position.z = (Math.random() - 0.5) * 60 - 10;
+        heart.userData = {
+          velocityY: -Math.random() * 0.16 - 0.1,
+          velocityX: (Math.random() - 0.5) * 0.025,
+          velocityZ: (Math.random() - 0.5) * 0.025,
+          rotSpeedX: (Math.random() - 0.5) * 0.015,
+          rotSpeedY: (Math.random() - 0.5) * 0.015,
+          rotSpeedZ: (Math.random() - 0.5) * 0.015
+        };
+        return heart;
+      }
+      
+      window.startHeartShower = function() {
+        for (let i = 0; i < 35; i++) {
+          const h = createShowerHeart();
+          showerHearts.push(h);
+          scene.add(h);
+        }
+        
+        for (let i = 0; i < 25; i++) {
+          const geom = new THREE.SphereGeometry(0.07, 5, 5);
+          const mat = new THREE.MeshStandardMaterial({ 
+            color: 0xffb3c6, 
+            emissive: 0xff4d6d, 
+            emissiveIntensity: 0.3,
+            transparent: true,
+            opacity: 0.7
+          });
+          const kiss = new THREE.Mesh(geom, mat);
+          kiss.position.x = (Math.random() - 0.5) * 80;
+          kiss.position.y = 50 + Math.random() * 45;
+          kiss.position.z = (Math.random() - 0.5) * 70 - 10;
+          kiss.userData = { 
+            velocityY: -Math.random() * 0.18 - 0.12,
+            velocityX: (Math.random() - 0.5) * 0.03,
+            velocityZ: (Math.random() - 0.5) * 0.03
+          };
+          showerHearts.push(kiss);
+          scene.add(kiss);
+        }
+      };
+      
+      // --- ANIMATION LOOP ---
+      function animate() {
+        requestAnimationFrame(animate);
+        
+        heartsGroup.children.forEach((heart) => {
+          if (heart.userData) {
+            heart.position.x += heart.userData.speedX;
+            heart.position.y += heart.userData.speedY;
+            heart.position.z += heart.userData.speedZ;
+            
+            heart.rotation.x += heart.userData.rotSpeedX;
+            heart.rotation.y += heart.userData.rotSpeedY;
+            heart.rotation.z += heart.userData.rotSpeedZ;
+            
+            if (heart.position.y > 40) heart.position.y = -35;
+            if (heart.position.y < -40) heart.position.y = 35;
+            if (heart.position.x > 45) heart.position.x = -45;
+            if (heart.position.x < -45) heart.position.x = 45;
+            if (heart.position.z > 40) heart.position.z = -50;
+            if (heart.position.z < -70) heart.position.z = 30;
+          }
+        });
+        
+        sparkleGroup.children.forEach((spark) => {
+          spark.position.y += spark.userData.speedY;
+          if (spark.position.y > 60) spark.position.y = -50;
+        });
+        
+        showerHearts.forEach((item) => {
+          if (item.userData) {
+            item.position.y += item.userData.velocityY;
+            item.position.x += item.userData.velocityX || 0;
+            item.position.z += item.userData.velocityZ || 0;
+            
+            item.rotation.x += item.userData.rotSpeedX || 0.01;
+            item.rotation.y += item.userData.rotSpeedY || 0.01;
+            item.rotation.z += item.userData.rotSpeedZ || 0.01;
+            
+            if (item.position.y < -50) {
+              item.position.y = 55 + Math.random() * 35;
+              item.position.x = (Math.random() - 0.5) * 70;
+              item.position.z = (Math.random() - 0.5) * 60;
+            }
+          }
+        });
+        
+        renderer.render(scene, camera);
+      }
+      
+      animate();
+      
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      // ---------- YES + RUNAWAY NO ----------
+      const yesBtn = document.getElementById('yesButton');
+      const noBtn = document.getElementById('noButton');
+      const thankYouMsg = document.getElementById('thankYouMessage');
+
+      yesBtn.addEventListener('click', function() {
+        thankYouMsg.classList.add('show-thanks');
+        
+        if (window.startHeartShower) window.startHeartShower();
+        
+        yesBtn.style.transform = 'scale(1.2)';
+        yesBtn.style.background = '#ff1a4c';
+        yesBtn.style.boxShadow = '0 14px 0 #4f1e28, 0 0 50px #ffb6c1';
+        yesBtn.innerHTML = '💖 YAY!!! 💖';
+        
+        noBtn.style.display = 'none';
+        
+        // 2D kiss shower
+        for (let i = 0; i < 12; i++) {
+          const kiss = document.createElement('span');
+          kiss.innerText = '💋';
+          kiss.style.position = 'fixed';
+          kiss.style.left = Math.random() * 100 + '%';
+          kiss.style.top = Math.random() * 100 + '%';
+          kiss.style.fontSize = (Math.random() * 24 + 18) + 'px';
+          kiss.style.opacity = Math.random() * 0.6 + 0.2;
+          kiss.style.zIndex = '9999';
+          kiss.style.pointerEvents = 'none';
+          kiss.style.animation = `floatKiss ${Math.random() * 4 + 3}s infinite`;
+          document.body.appendChild(kiss);
+          
+          setTimeout(() => { kiss.remove(); }, 5000);
+        }
+      });
+
+      // RUNAWAY NO BUTTON
+      noBtn.addEventListener('mouseenter', runaway);
+      noBtn.addEventListener('mousemove', runaway);
+      noBtn.addEventListener('touchstart', runawayTouch);
+      
+      function runaway(e) {
+        if (e) e.preventDefault();
+        if (noBtn.style.display === 'none') return;
+        
+        if (noBtn.style.position !== 'relative') {
+          noBtn.style.position = 'relative';
+          noBtn.style.left = '0px';
+          noBtn.style.top = '0px';
+        }
+        
+        let currentLeft = parseFloat(noBtn.style.left) || 0;
+        let currentTop = parseFloat(noBtn.style.top) || 0;
+        
+        const container = valentineDiv.getBoundingClientRect();
+        const maxX = container.width * 0.3;
+        const maxY = container.height * 0.25;
+        
+        let deltaX = (Math.random() * 250 + 120) * (Math.random() < 0.5 ? 1 : -1);
+        let deltaY = (Math.random() * 200 + 100) * (Math.random() < 0.5 ? 1 : -1);
+        
+        let newLeft = currentLeft + deltaX;
+        let newTop = currentTop + deltaY;
+        
+        newLeft = Math.min(Math.max(newLeft, -maxX), maxX);
+        newTop = Math.min(Math.max(newTop, -maxY), maxY);
+        
+        noBtn.style.left = newLeft + 'px';
+        noBtn.style.top = newTop + 'px';
+        noBtn.style.background = '#a65e72';
+        noBtn.style.borderColor = '#ffced8';
+      }
+      
+      function runawayTouch(e) {
+        e.preventDefault();
+        runaway(e);
+      }
+      
+      noBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        alert('😘 nice try!');
+      });
+
+      const styleSheet = document.createElement("style");
+      styleSheet.innerHTML = `
+        @keyframes floatKiss {
+          0% { transform: translateY(0) rotate(0deg); opacity: 0.7; }
+          100% { transform: translateY(-250px) rotate(40deg); opacity: 0; }
+        }
+      `;
+      document.head.appendChild(styleSheet);
+      
+    })();
+  </script>
+</body>
+</html>
